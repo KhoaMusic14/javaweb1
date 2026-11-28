@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý tài khoản</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="management-page">
+<main class="catalog-page">
+    <header class="topbar">
+        <div><p class="eyebrow">Quản trị hệ thống</p><h1>Quản lý tài khoản</h1></div>
+        <a class="secondary" th:href="@{/}">Về trang sinh viên</a>
+    </header>
+    <section class="catalog-layout">
+        <section class="table-panel">
+            <p class="auth-alert auth-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+            <div class="table-header">
+                <div><p>Phân quyền</p><h2>Tài khoản đã đăng ký</h2></div>
+                <a class="secondary" th:href="@{/doi-mat-khau}">Đổi mật khẩu</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò hiện tại</th><th>Cập nhật</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="account : ${accounts}">
+                        <td th:text="${account.fullName()}"></td>
+                        <td th:text="${account.email()}"></td>
+                        <td th:text="${account.role()}"></td>
+                        <td>
+                            <form class="row-actions" th:action="@{/tai-khoan/{id}/vai-tro(id=${account.id()})}" method="post">
+                                <select name="role">
+                                    <option th:each="role : ${roles}" th:value="${role}"
+                                            th:text="${role}" th:selected="${role == account.role()}"></option>
+                                </select>
+                                <button class="edit" type="submit">Lưu</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{/tai-khoan/{id}/xoa(id=${account.id()})}" method="post"
+                                  onsubmit="return confirm('Xóa tài khoản này?')">
+                                <button class="delete" type="submit">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${accounts.isEmpty()}"><td colspan="5" class="empty">Chưa có tài khoản</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

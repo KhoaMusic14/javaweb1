@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý học tập</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="management-page">
+<main class="catalog-page">
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">Quản lý đào tạo</p>
+            <h1 th:text="${operationType == 'grades'} ? 'Quản lý điểm' :
+                         (${operationType == 'attendance'} ? 'Quản lý điểm danh' :
+                         (${operationType == 'tuition'} ? 'Quản lý học phí' : 'Thống kê và báo cáo'))">Quản lý</h1>
+        </div>
+        <a class="secondary" th:href="@{/}">Về trang sinh viên</a>
+    </header>
+
+    <section class="catalog-layout" th:if="${operationType != 'reports'}">
+        <aside class="form-panel">
+            <p class="auth-alert auth-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+            <form class="student-form tuition-registration-form" th:if="${operationType == 'tuition'}"
+                  th:action="@{/hoc-phi/dang-ky}" method="post">
+                <div class="panel-heading">
+                    <div class="panel-icon" aria-hidden="true">+</div>
+                    <div><p>Tính theo tín chỉ</p><h2>Đăng ký học phần</h2></div>
+                </div>
+                <label>Sinh viên
+                    <select name="studentId" required>
+                        <option th:each="student : ${students}" th:value="${student.id}"
+                                th:text="${student.studentCode + ' - ' + student.fullName}"></option>
+                    </select>
+                </label>
+                <label>Môn học
+                    <select name="subjectId" required>
+                        <option th:each="subject : ${subjects}" th:value="${subject.id()}"
+                                th:text="${subject.code() + ' - ' + subject.name() + ' (' + subject.credits() + ' tín chỉ)'}"></option>
+                    </select>
+                </label>
+                <label>Học kỳ<input name="term" placeholder="VD: 2026-HK1" required></label>
+                <button class="primary" type="submit">Đăng ký học phần</button>
+            </form>
+
+            <form class="student-form" th:if="${operationType == 'grades'}" th:action="@{/diem}" method="post">
+                <div class="panel-heading">
+                    <div class="panel-icon" aria-hidden="true">★</div>
+                    <div><p>Điểm thành phần</p><h2>Nhập kết quả</h2></div>
+                </div>
+                <label>Sinh viên
+                    <select name="studentId" required>
+                        <option th:each="student : ${students}" th:value="${student.id}"
+                                th:text="${student.studentCode + ' - ' + student.fullName}"></option>
+                    </select>
+                </label>
+                <label>Môn học
+                    <select name="subjectId" required>
+                        <option th:each="subject : ${subjects}" th:value="${subject.id()}"
+                                th:text="${subject.code() + ' - ' + subject.name()}"></option>
+                    </select>
+                </label>
+                <label>Học kỳ
+                    <input name="term" placeholder="VD: 2026-HK1" required>
+                </label>
+                <label>Chuyên cần (10%)
+                    <input type="number" name="attendanceScore" min="0" max="10" step="0.01" required>
+                </label>
+                <label>Giữa kỳ (30%)
+                    <input type="number" name="midtermScore" min="0" max="10" step="0.01" required>
+                </label>
+                <label>Cuối kỳ (60%)
+                    <input type="number" name="finalScore" min="0" max="10" step="0.01" required>
+                </label>
+                <button class="primary" type="submit">Lưu điểm</button>
+            </form>
+
+            <form class="student-form" th:if="${operationType == 'attendance'}" th:action="@{/diem-danh}" method="post">
+                <div class="panel-heading">
+                    <div class="panel-icon" aria-hidden="true">✓</div>
+                    <div><p>Theo buổi học</p><h2>Điểm danh</h2></div>
+                </div>
+                <label>Sinh viên
+                    <select name="studentId" required>
+                        <option th:each="student : ${students}" th:value="${student.id}"
+                                th:text="${student.studentCode + ' - ' + student.fullName}"></option>
+                    </select>
+                </label>
+                <label>Môn học
+                    <select name="subjectId" required>
+                        <option th:each="subject : ${subjects}" th:value="${subject.id()}"
+                                th:text="${subject.code() + ' - ' + subject.name()}"></option>
+                    </select>
+                </label>
+                <label>Ngày học
+                    <input type="date" name="attendanceDate" required>
+                </label>
+                <label>Trạng thái
+                    <select name="status" required>
+                        <option value="PRESENT">Có mặt</option>
+                        <option value="ABSENT">Vắng mặt</option>
+                        <option value="LATE">Đi muộn</option>
+                    </select>
+                </label>
+                <label>Ghi chú
+                    <input name="note" placeholder="Ghi chú (nếu có)">
+                </label>
+                <button class="primary" type="submit">Lưu điểm danh</button>
+            </form>
+
+            <form class="student-form" th:if="${operationType == 'tuition'}" th:action="@{/hoc-phi}" method="post">
+                <div class="panel-heading">
+                    <div class="panel-icon" aria-hidden="true">₫</div>
+                    <div><p th:text="|Học phí ${tuitionPerCredit}đ/tín chỉ|">Học phí</p><h2>Ghi nhận thanh toán</h2></div>
+                </div>
+                <label>Khoản học phí
+                    <select name="studentId" required>
+                        <option th:each="summary : ${tuitionSummaries}" th:value="${summary.studentId()}"
+                                th:data-term="${summary.term()}"
+                                th:text="${summary.studentCode() + ' - ' + summary.studentName() + ' / ' + summary.term()}"></option>
+                    </select>
+                </label>
+                <label>Học kỳ
+                    <input id="tuition-term" name="term" placeholder="Chọn khoản học phí" readonly required>
+                </label>
+                <label>Số tiền đã đóng (VND)
+                    <input type="number" name="amount" min="1" step="1000" required>
+                </label>
+                <label>Ngày thanh toán
+                    <input type="date" name="paidAt" th:value="${today}" required>
+                </label>
+                <label>Ghi chú
+                    <input name="note" placeholder="Mã giao dịch hoặc nội dung">
+                </label>
+                <button class="primary" type="submit">Ghi nhận thanh toán</button>
+            </form>
+        </aside>
+
+        <section class="table-panel">
+            <div class="table-header">
+                <div><p>Danh sách</p>
+                    <h2 th:text="${operationType == 'grades'} ? 'Kết quả học tập' :
+                                 (${operationType == 'attendance'} ? 'Lịch sử điểm danh' : 'Công nợ học phí')">Dữ liệu</h2>
+                </div>
+            </div>
+            <div class="table-wrap" th:if="${operationType == 'grades'}">
+                <table>
+                    <thead><tr><th>Mã SV</th><th>Sinh viên</th><th>Môn học</th><th>Học kỳ</th><th>CC</th><th>Giữa kỳ</th><th>Cuối kỳ</th><th>TB</th><th>Xếp loại</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${grades}">
+                        <td th:text="${item.studentCode()}"></td><td th:text="${item.studentName()}"></td>
+                        <td th:text="${item.subjectName()}"></td><td th:text="${item.term()}"></td>
+                        <td th:text="${item.attendanceScore()}"></td><td th:text="${item.midtermScore()}"></td>
+                        <td th:text="${item.finalScore()}"></td>
+                        <td><span class="gpa" th:text="${#numbers.formatDecimal(item.average(), 1, 2)}"></span></td>
+                        <td th:text="${item.classification()}"></td>
+                        <td><form th:action="@{/diem/{studentId}/{subjectId}/{term}/xoa(studentId=${item.studentId()},subjectId=${item.subjectId()},term=${item.term()})}"
+                                  method="post" onsubmit="return confirm('Xóa điểm học phần này?')">
+                            <button class="delete" type="submit">Xóa</button>
+                        </form></td>
+                    </tr>
+                    <tr th:if="${grades.isEmpty()}"><td colspan="10" class="empty">Chưa có điểm</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-wrap" th:if="${operationType == 'attendance'}">
+                <table>
+                    <thead><tr><th>Ngày</th><th>Mã SV</th><th>Sinh viên</th><th>Môn học</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${attendanceRecords}">
+                        <td th:text="${item.attendanceDate()}"></td><td th:text="${item.studentCode()}"></td>
+                        <td th:text="${item.studentName()}"></td><td th:text="${item.subjectName()}"></td>
+                        <td th:text="${item.status() == 'PRESENT' ? 'Có mặt' : (item.status() == 'LATE' ? 'Đi muộn' : 'Vắng mặt')}"></td>
+                        <td th:text="${item.note()}"></td>
+                    </tr>
+                    <tr th:if="${attendanceRecords.isEmpty()}"><td colspan="6" class="empty">Chưa có dữ liệu điểm danh</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <section class="payment-history" th:if="${operationType == 'attendance'}">
+                <div class="table-header"><div><p>Tổng hợp</p><h2>Tỷ lệ chuyên cần</h2></div></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Mã SV</th><th>Sinh viên</th><th>Môn học</th><th>Tổng buổi</th><th>Có mặt</th><th>Vắng</th><th>Muộn</th><th>Tỷ lệ đi học</th></tr></thead>
+                        <tbody>
+                        <tr th:each="summary : ${attendanceSummaries}">
+                            <td th:text="${summary.studentCode()}"></td><td th:text="${summary.studentName()}"></td>
+                            <td th:text="${summary.subjectName()}"></td><td th:text="${summary.totalSessions()}"></td>
+                            <td th:text="${summary.presentCount()}"></td><td th:text="${summary.absentCount()}"></td>
+                            <td th:text="${summary.lateCount()}"></td>
+                            <td th:text="${#numbers.formatDecimal(summary.attendanceRate(), 1, 1)} + '%'"></td>
+                        </tr>
+                        <tr th:if="${attendanceSummaries.isEmpty()}"><td colspan="8" class="empty">Chưa có dữ liệu để tổng hợp</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <div class="table-wrap" th:if="${operationType == 'tuition'}">
+                <table>
+                    <thead><tr><th>Mã SV</th><th>Sinh viên</th><th>Học kỳ</th><th>Tín chỉ</th><th>Phải đóng</th><th>Đã đóng</th><th>Còn nợ</th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${tuitionSummaries}">
+                        <td th:text="${item.studentCode()}"></td><td th:text="${item.studentName()}"></td>
+                        <td th:text="${item.term()}"></td><td th:text="${item.credits()}"></td>
+                        <td th:text="${#numbers.formatInteger(item.totalAmount(), 1, 'COMMA')} + ' đ'"></td>
+                        <td th:text="${#numbers.formatInteger(item.paidAmount(), 1, 'COMMA')} + ' đ'"></td>
+                        <td th:text="${#numbers.formatInteger(item.remainingAmount(), 1, 'COMMA')} + ' đ'"></td>
+                    </tr>
+                    <tr th:if="${tuitionSummaries.isEmpty()}"><td colspan="7" class="empty">Chưa phát sinh học phí; hãy đăng ký học phần để tính tín chỉ.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <section class="payment-history" th:if="${operationType == 'tuition'}">
+                <div class="table-header"><div><p>Lịch sử</p><h2>Các khoản đã thanh toán</h2></div></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Ngày</th><th>Mã SV</th><th>Sinh viên</th><th>Học kỳ</th><th>Số tiền</th><th>Ghi chú</th></tr></thead>
+                        <tbody>
+                        <tr th:each="payment : ${tuitionPayments}">
+                            <td th:text="${payment.paidAt()}"></td><td th:text="${payment.studentCode()}"></td>
+                            <td th:text="${payment.studentName()}"></td><td th:text="${payment.term()}"></td>
+                            <td th:text="${#numbers.formatInteger(payment.amount(), 1, 'COMMA')} + ' đ'"></td>
+                            <td th:text="${payment.note()}"></td>
+                        </tr>
+                        <tr th:if="${tuitionPayments.isEmpty()}"><td colspan="6" class="empty">Chưa có thanh toán</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </section>
+
+    <section class="catalog-layout report-layout" th:if="${operationType == 'reports'}">
+        <section class="table-panel">
+            <div class="table-stats report-stats">
+                <span class="stat"><strong th:text="${studentCount}">0</strong><small>Sinh viên</small></span>
+                <span class="stat"><strong th:text="${classCount}">0</strong><small>Lớp học</small></span>
+                <span class="stat"><strong th:text="${subjectCount}">0</strong><small>Môn học</small></span>
+                <span class="stat"><strong th:text="${passedCount}">0</strong><small>Sinh viên đạt</small></span>
+                <span class="stat"><strong th:text="${failedCount}">0</strong><small>Sinh viên chưa đạt</small></span>
+                <span class="stat"><strong th:text="${#numbers.formatDecimal(passedRate, 1, 1)} + '%'">0%</strong><small>Tỷ lệ đạt</small></span>
+                <span class="stat"><strong th:text="${attendanceCount}">0</strong><small>Lượt điểm danh</small></span>
+                <span class="stat"><strong th:text="${absenceCount}">0</strong><small>Lượt vắng</small></span>
+            </div>
+            <div class="table-header">
+                <div><p>Kết quả học tập</p><h2>Bảng điểm toàn trường</h2></div>
+                <div class="report-actions">
+                    <a class="primary report-export" th:href="@{/bao-cao/xuat}">Xuất CSV / Excel</a>
+                    <button class="secondary" type="button" onclick="window.print()">In / Lưu PDF</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Mã SV</th><th>Sinh viên</th><th>Môn học</th><th>Học kỳ</th><th>Điểm TB</th><th>Xếp loại</th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${grades}">
+                        <td th:text="${item.studentCode()}"></td><td th:text="${item.studentName()}"></td>
+                        <td th:text="${item.subjectName()}"></td><td th:text="${item.term()}"></td>
+                        <td th:text="${#numbers.formatDecimal(item.average(), 1, 2)}"></td>
+                        <td th:text="${item.classification()}"></td>
+                    </tr>
+                    <tr th:if="${grades.isEmpty()}"><td colspan="6" class="empty">Chưa có kết quả học tập để tổng hợp.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+<script>
+    var tuitionStudent = document.querySelector('select[name="studentId"]');
+    if (tuitionStudent) {
+        tuitionStudent.addEventListener('change', function () {
+            var option = tuitionStudent.options[tuitionStudent.selectedIndex];
+            document.getElementById('tuition-term').value = option.dataset.term || '';
+        });
+        tuitionStudent.dispatchEvent(new Event('change'));
+    }
+</script>
+</body>
+</html>

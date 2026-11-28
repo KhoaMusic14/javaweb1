@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hồ sơ sinh viên của tôi</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="management-page">
+<main class="catalog-page">
+    <header class="topbar">
+        <div><p class="eyebrow">Cổng thông tin sinh viên</p><h1>Hồ sơ của tôi</h1></div>
+        <div class="report-actions">
+            <a class="secondary" th:href="@{/doi-mat-khau}">Đổi mật khẩu</a>
+            <form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Đăng xuất</button></form>
+        </div>
+    </header>
+    <section class="catalog-layout" th:if="${student == null}">
+        <div class="form-panel">
+            <h2>Chưa liên kết hồ sơ</h2>
+            <p>Tài khoản này chưa được liên kết với hồ sơ sinh viên. Vui lòng liên hệ quản trị viên để cập nhật email trong hồ sơ.</p>
+        </div>
+    </section>
+    <section class="catalog-layout" th:if="${student != null}">
+        <section class="table-panel">
+            <div class="dashboard-banner portal-banner">
+                <div class="student-avatar-wrap">
+                    <img th:if="${student.avatarPath != null and !student.avatarPath.isBlank()}"
+                         th:src="${student.avatarPath}" alt="" class="student-avatar portal-avatar">
+                    <span th:unless="${student.avatarPath != null and !student.avatarPath.isBlank()}"
+                          class="student-avatar student-avatar-placeholder portal-avatar"
+                          th:text="${#strings.substring(student.fullName, 0, 1)}"></span>
+                </div>
+                <div class="dashboard-copy">
+                    <p th:text="${student.studentCode}">Mã sinh viên</p>
+                    <h2 th:text="${student.fullName}">Họ tên</h2>
+                    <p th:text="|${student.major} · ${student.className}|">Ngành học</p>
+                </div>
+                <div class="dashboard-card">
+                    <span class="dashboard-card-icon">▦</span>
+                    <div><strong th:text="${student.cohort}">Khóa học</strong><small th:text="${student.faculty}">Khoa</small></div>
+                </div>
+            </div>
+            <div class="table-header"><div><p>Kết quả</p><h2>Bảng điểm học tập</h2></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Môn học</th><th>Học kỳ</th><th>Chuyên cần</th><th>Giữa kỳ</th><th>Cuối kỳ</th><th>Điểm TB</th><th>Xếp loại</th></tr></thead>
+                    <tbody>
+                    <tr th:each="grade : ${grades}">
+                        <td th:text="${grade.subjectName()}"></td><td th:text="${grade.term()}"></td>
+                        <td th:text="${grade.attendanceScore()}"></td><td th:text="${grade.midtermScore()}"></td>
+                        <td th:text="${grade.finalScore()}"></td>
+                        <td th:text="${#numbers.formatDecimal(grade.average(), 1, 2)}"></td>
+                        <td th:text="${grade.classification()}"></td>
+                    </tr>
+                    <tr th:if="${grades.isEmpty()}"><td colspan="7" class="empty">Chưa có kết quả học tập</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-header portal-section-heading"><div><p>Chuyên cần</p><h2>Tình hình điểm danh</h2></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Môn học</th><th>Tổng buổi</th><th>Có mặt</th><th>Vắng</th><th>Muộn</th><th>Tỷ lệ đi học</th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${attendanceSummaries}">
+                        <td th:text="${item.subjectName()}"></td><td th:text="${item.totalSessions()}"></td>
+                        <td th:text="${item.presentCount()}"></td><td th:text="${item.absentCount()}"></td>
+                        <td th:text="${item.lateCount()}"></td>
+                        <td th:text="${#numbers.formatDecimal(item.attendanceRate(), 1, 1)} + '%'"></td>
+                    </tr>
+                    <tr th:if="${attendanceSummaries.isEmpty()}"><td colspan="6" class="empty">Chưa có dữ liệu điểm danh</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-header portal-section-heading"><div><p>Tài chính</p><h2>Học phí theo học kỳ</h2></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Học kỳ</th><th>Tín chỉ</th><th>Phải đóng</th><th>Đã đóng</th><th>Còn nợ</th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${tuitionSummaries}">
+                        <td th:text="${item.term()}"></td><td th:text="${item.credits()}"></td>
+                        <td th:text="${#numbers.formatInteger(item.totalAmount(), 1, 'COMMA')} + ' đ'"></td>
+                        <td th:text="${#numbers.formatInteger(item.paidAmount(), 1, 'COMMA')} + ' đ'"></td>
+                        <td th:text="${#numbers.formatInteger(item.remainingAmount(), 1, 'COMMA')} + ' đ'"></td>
+                    </tr>
+                    <tr th:if="${tuitionSummaries.isEmpty()}"><td colspan="5" class="empty">Chưa phát sinh học phí</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

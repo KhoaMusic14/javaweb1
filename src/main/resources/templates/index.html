@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý sinh viên</title>
+    <link rel="stylesheet" href="../static/css/styles.css" th:href="@{/css/styles.css}">
+</head>
+<body class="management-page">
+<main class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" th:href="@{/}" aria-label="Trang chủ">
+            <span class="brand-mark">SV</span>
+            <span>Student Hub</span>
+        </a>
+
+        <nav class="nav">
+            <a class="nav-item active" th:href="@{/}">
+                <span class="nav-icon" aria-hidden="true">▦</span>
+                Sinh viên
+            </a>
+            <details class="nav-group">
+                <summary>
+                    <span class="nav-icon" aria-hidden="true">▤</span>
+                    <span>Hồ sơ &amp; Dịch vụ</span>
+                    <span class="nav-chevron" aria-hidden="true">⌄</span>
+                </summary>
+                <ul class="nav-submenu">
+                    <li><a th:href="@{/}">Thông tin cá nhân</a></li>
+                    <li>Xác nhận TT cá nhân</li>
+                    <li><a th:href="@{/hoc-phi}">Học phí</a></li>
+                    <li>Cấp giấy tờ</li>
+                    <li>Văn bản &amp; Biểu mẫu</li>
+                    <li>Thông tin ngoại trú</li>
+                </ul>
+            </details>
+            <details class="nav-group">
+                <summary>
+                    <span class="nav-icon" aria-hidden="true">▦</span>
+                    <span>Học tập &amp; Lịch học</span>
+                    <span class="nav-chevron" aria-hidden="true">⌄</span>
+                </summary>
+                <ul class="nav-submenu">
+                    <li>Thời khóa biểu</li>
+                    <li>Tra cứu thời khóa biểu</li>
+                    <li>Lịch thi học phần</li>
+                    <li><a th:href="@{/lop-hoc}">Quản lý lớp học</a></li>
+                    <li><a th:href="@{/mon-hoc}">Quản lý môn học</a></li>
+                    <li>Chương trình đào tạo</li>
+                    <li><a th:href="@{/diem}">Kết quả học tập và quản lý điểm</a></li>
+                    <li>Điểm GDTC &amp; GDQP</li>
+                    <li>Đăng ký học lại</li>
+                    <li><a th:href="@{/diem-danh}">Quản lý điểm danh</a></li>
+                </ul>
+            </details>
+            <details class="nav-group">
+                <summary>
+                    <span class="nav-icon" aria-hidden="true">♧</span>
+                    <span>Thông báo hệ thống</span>
+                    <span class="nav-chevron" aria-hidden="true">⌄</span>
+                </summary>
+                <ul class="nav-submenu">
+                    <li><a th:href="@{/bao-cao}">Thống kê và báo cáo</a></li>
+                    <li>Thông báo từ nhà trường</li>
+                    <li>Diễn đàn lớp học</li>
+                    <li>Hỏi đáp sinh viên</li>
+                </ul>
+            </details>
+            <details class="nav-group">
+                <summary>
+                    <span class="nav-icon" aria-hidden="true">☆</span>
+                    <span>Khảo sát &amp; Đánh giá</span>
+                    <span class="nav-chevron" aria-hidden="true">⌄</span>
+                </summary>
+                <ul class="nav-submenu">
+                    <li>Khảo sát</li>
+                    <li>Đánh giá</li>
+                </ul>
+            </details>
+            <a class="nav-item" th:if="${isAdmin}" th:href="@{/tai-khoan}">
+                <span class="nav-icon" aria-hidden="true">♙</span>
+                Quản lý tài khoản
+            </a>
+            <a class="nav-item" th:href="@{/doi-mat-khau}">
+                <span class="nav-icon" aria-hidden="true">⚿</span>
+                Đổi mật khẩu
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="avatar">A</span>
+            <div>
+                <strong th:text="${loggedInUser}">Tài khoản</strong>
+                <small>Đang đăng nhập</small>
+            </div>
+            <form class="logout-form" th:action="@{/logout}" method="post">
+                <button class="logout-button" type="submit" title="Đăng xuất">Thoát</button>
+            </form>
+        </div>
+    </aside>
+
+    <section class="content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Hệ thống quản lý</p>
+                <h1>Quản lý sinh viên</h1>
+            </div>
+            <form class="search" th:action="@{/}" method="get">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" name="keyword" th:value="${keyword}"
+                       placeholder="Tìm mã SV, tên, email, ngành...">
+                <input type="hidden" name="classId" th:value="${classId}">
+                <input type="hidden" name="faculty" th:value="${faculty}">
+                <a class="search-clear" th:if="${keyword != null and !keyword.isBlank()}"
+                   th:href="@{/}" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm">×</a>
+                <button type="submit">Tìm kiếm</button>
+            </form>
+        </header>
+
+        <section class="dashboard-banner" aria-label="Tổng quan hệ thống">
+            <div class="dashboard-copy">
+                <p>Xin chào, <strong th:text="${loggedInUser}">Quản trị viên</strong></p>
+                <h2>Quản lý hồ sơ sinh viên dễ dàng hơn</h2>
+            </div>
+            <div class="dashboard-cards">
+                <article class="dashboard-card">
+                    <span class="dashboard-card-icon" aria-hidden="true">SV</span>
+                    <div>
+                        <strong th:text="${studentCount}">0</strong>
+                        <small>Tổng sinh viên</small>
+                    </div>
+                </article>
+                <article class="dashboard-card">
+                    <span class="dashboard-card-icon star" aria-hidden="true">★</span>
+                    <div>
+                        <strong th:text="${#numbers.formatDecimal(averageGpa, 1, 2)}">0.00</strong>
+                        <small>GPA trung bình</small>
+                    </div>
+                </article>
+                <article class="dashboard-card">
+                    <span class="dashboard-card-icon status" aria-hidden="true">✓</span>
+                    <div>
+                        <strong>Hoạt động</strong>
+                        <small>Trạng thái hệ thống</small>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <div class="workspace">
+            <aside class="form-panel">
+                <div class="panel-heading">
+                    <div class="panel-icon" aria-hidden="true">+</div>
+                    <div>
+                        <p>Thông tin sinh viên</p>
+                        <h2 th:text="${student.id} == null ? 'Thêm sinh viên' : 'Cập nhật sinh viên'">Thêm sinh viên</h2>
+                    </div>
+                </div>
+                <p class="auth-alert auth-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+                <form class="student-form" th:action="@{/sinh-vien}" th:object="${student}"
+                      method="post" enctype="multipart/form-data">
+                    <input type="hidden" th:field="*{id}">
+
+                    <label>Mã sinh viên
+                        <input th:field="*{studentCode}" placeholder="VD: SV001" required>
+                    </label>
+                    <label>Họ và tên
+                        <input th:field="*{fullName}" placeholder="Nhập họ tên" required>
+                    </label>
+                    <div class="field-row">
+                        <label>Ngày sinh
+                            <input type="date" th:field="*{dateOfBirth}">
+                        </label>
+                        <label>Giới tính
+                            <select th:field="*{gender}">
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label>Email
+                        <input type="email" th:field="*{email}" placeholder="example@gmail.com">
+                    </label>
+                    <div class="field-row">
+                        <label>Chuyên ngành
+                            <input th:field="*{major}" placeholder="CNTT">
+                        </label>
+                        <label>GPA
+                            <input type="number" th:field="*{gpa}" min="0" max="4" step="0.01" placeholder="0.00">
+                        </label>
+                    </div>
+                    <div class="field-row">
+                        <label>Khoa
+                            <input th:field="*{faculty}" placeholder="Khoa Công nghệ thông tin">
+                        </label>
+                        <label>Khóa học
+                            <input th:field="*{cohort}" placeholder="VD: K20">
+                        </label>
+                    </div>
+                    <label>Lớp
+                        <select th:field="*{classId}">
+                            <option value="">Chưa xếp lớp</option>
+                            <option th:each="academicClass : ${classes}"
+                                    th:value="${academicClass.id()}"
+                                    th:text="${academicClass.code() + ' - ' + academicClass.name()}"></option>
+                        </select>
+                    </label>
+                    <div class="field-row">
+                        <label>Số điện thoại
+                            <input type="tel" th:field="*{phone}" placeholder="0912345678">
+                        </label>
+                        <label>Ảnh đại diện
+                            <input type="file" name="avatar" accept="image/png,image/jpeg">
+                        </label>
+                    </div>
+                    <label>Địa chỉ
+                        <input th:field="*{address}" placeholder="Địa chỉ liên hệ">
+                    </label>
+
+                    <div class="form-actions">
+                        <button class="primary" type="submit">Lưu sinh viên</button>
+                        <a class="secondary" th:href="@{/}">Làm mới</a>
+                    </div>
+                </form>
+            </aside>
+
+            <section class="table-panel">
+                <form class="student-filters" th:action="@{/}" method="get">
+                    <input type="hidden" name="keyword" th:value="${keyword}">
+                    <label>Khoa
+                        <select name="faculty">
+                            <option value="">Tất cả khoa</option>
+                            <option th:each="item : ${faculties}" th:value="${item}"
+                                    th:text="${item}" th:selected="${item == faculty}"></option>
+                        </select>
+                    </label>
+                    <label>Lớp
+                        <select name="classId">
+                            <option value="">Tất cả lớp</option>
+                            <option th:each="item : ${classes}" th:value="${item.id()}"
+                                    th:text="${item.code()}" th:selected="${item.id() == classId}"></option>
+                        </select>
+                    </label>
+                    <button class="secondary" type="submit">Lọc sinh viên</button>
+                    <a class="secondary" th:href="@{/}">Xóa lọc</a>
+                </form>
+                <div class="table-header">
+                    <div>
+                        <p>Danh bạ</p>
+                        <h2>Danh sách sinh viên</h2>
+                    </div>
+                    <div class="table-stats" aria-label="Thống kê sinh viên">
+                        <span class="stat">
+                            <strong th:text="${studentCount}">0</strong>
+                            <small>Sinh viên</small>
+                        </span>
+                        <span class="stat">
+                            <strong th:text="${#numbers.formatDecimal(averageGpa, 1, 2)}">0.00</strong>
+                            <small>GPA trung bình</small>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Mã SV</th>
+                            <th>Hồ sơ</th>
+                            <th>Ngày sinh</th>
+                            <th>Giới tính</th>
+                            <th>Email</th>
+                            <th>Điện thoại</th>
+                            <th>Lớp</th>
+                            <th>Chuyên ngành</th>
+                            <th>GPA</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${students}">
+                            <td><span class="code" th:text="${item.studentCode}"></span></td>
+                            <td class="student-name">
+                                <img th:if="${item.avatarPath != null and !item.avatarPath.isBlank()}"
+                                     th:src="${item.avatarPath}" alt="" class="student-avatar">
+                                <span th:unless="${item.avatarPath != null and !item.avatarPath.isBlank()}"
+                                      class="student-avatar student-avatar-placeholder"
+                                      th:text="${#strings.substring(item.fullName, 0, 1)}"></span>
+                                <strong th:text="${item.fullName}"></strong>
+                            </td>
+                            <td th:text="${item.dateOfBirth}"></td>
+                            <td th:text="${item.gender}"></td>
+                            <td class="email" th:text="${item.email}"></td>
+                            <td th:text="${item.phone}"></td>
+                            <td><span class="major" th:text="${item.className}"></span></td>
+                            <td><span class="major" th:text="${item.major}"></span></td>
+                            <td><span class="gpa" th:text="${#numbers.formatDecimal(item.gpa, 1, 2)}"></span></td>
+                            <td>
+                                <div class="row-actions">
+                                    <a th:href="@{/sinh-vien/{id}/sua(id=${item.id},keyword=${keyword},classId=${classId},faculty=${faculty})}"
+                                       class="edit" title="Sửa sinh viên">Sửa</a>
+                                    <form th:action="@{/sinh-vien/{id}/xoa(id=${item.id})}" method="post"
+                                          onsubmit="return confirm('Bạn có chắc muốn xóa sinh viên này?')">
+                                        <button type="submit" class="delete" title="Xóa sinh viên">Xóa</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${students.isEmpty()}">
+                            <td colspan="10" class="empty">
+                                <span class="empty-icon" aria-hidden="true">◎</span>
+                                Chưa có sinh viên phù hợp
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </section>
+</main>
+</body>
+</html>

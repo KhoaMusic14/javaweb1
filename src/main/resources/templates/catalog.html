@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${catalogType == 'classes'} ? 'Quản lý lớp học' : 'Quản lý môn học'">Danh mục</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="management-page">
+<main class="catalog-page">
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">Danh mục đào tạo</p>
+            <h1 th:text="${catalogType == 'classes'} ? 'Quản lý lớp học' : 'Quản lý môn học'">Quản lý</h1>
+        </div>
+        <a class="secondary" th:href="@{/}">Về trang sinh viên</a>
+    </header>
+
+    <section class="catalog-layout">
+        <aside class="form-panel">
+            <div class="panel-heading">
+                <div class="panel-icon" aria-hidden="true">+</div>
+                <div>
+                    <p th:text="${catalogType == 'classes'} ? 'Thông tin lớp' : 'Thông tin môn học'">Thông tin</p>
+                    <h2 th:text="${catalogType == 'classes'} ? 'Lớp học' : 'Môn học'">Tạo mới</h2>
+                </div>
+            </div>
+            <p class="auth-alert auth-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+            <form class="student-form" th:if="${catalogType == 'classes'}" th:action="@{/lop-hoc}" method="post">
+                <input type="hidden" name="id" th:value="${editingClass?.id}">
+                <label>Mã lớp
+                    <input name="code" th:value="${editingClass?.code}" placeholder="VD: CNTT-K20A" required>
+                </label>
+                <label>Tên lớp
+                    <input name="name" th:value="${editingClass?.name}" placeholder="Nhập tên lớp" required>
+                </label>
+                <label>Giáo viên chủ nhiệm
+                    <input name="homeroomTeacher" th:value="${editingClass?.homeroomTeacher}" placeholder="Nhập họ tên">
+                </label>
+                <div class="form-actions">
+                    <button class="primary" type="submit">Lưu lớp</button>
+                    <a class="secondary" th:href="@{/lop-hoc}">Làm mới</a>
+                </div>
+            </form>
+
+            <form class="student-form" th:if="${catalogType == 'subjects'}" th:action="@{/mon-hoc}" method="post">
+                <input type="hidden" name="id" th:value="${editingSubject?.id}">
+                <label>Mã môn học
+                    <input name="code" th:value="${editingSubject?.code}" placeholder="VD: IT101" required>
+                </label>
+                <label>Tên môn học
+                    <input name="name" th:value="${editingSubject?.name}" placeholder="Nhập tên môn học" required>
+                </label>
+                <label>Số tín chỉ
+                    <input type="number" name="credits" min="1" max="30" th:value="${editingSubject?.credits}" required>
+                </label>
+                <label>Khoa phụ trách
+                    <input name="department" th:value="${editingSubject?.department}" placeholder="Tên khoa">
+                </label>
+                <label>Môn tiên quyết
+                    <input name="prerequisite" th:value="${editingSubject?.prerequisite}" placeholder="Mã môn (nếu có)">
+                </label>
+                <div class="form-actions">
+                    <button class="primary" type="submit">Lưu môn học</button>
+                    <a class="secondary" th:href="@{/mon-hoc}">Làm mới</a>
+                </div>
+            </form>
+        </aside>
+
+        <section class="table-panel">
+            <div class="table-header">
+                <div>
+                    <p>Danh mục</p>
+                    <h2 th:text="${catalogType == 'classes'} ? 'Danh sách lớp học' : 'Danh sách môn học'">Danh sách</h2>
+                </div>
+            </div>
+            <div class="table-wrap" th:if="${catalogType == 'classes'}">
+                <table>
+                    <thead><tr><th>Mã lớp</th><th>Tên lớp</th><th>Giáo viên chủ nhiệm</th><th>Sĩ số</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${classes}">
+                        <td><span class="code" th:text="${item.code()}"></span></td>
+                        <td th:text="${item.name()}"></td>
+                        <td th:text="${item.homeroomTeacher()}"></td>
+                        <td th:text="${item.studentCount()}"></td>
+                        <td><div class="row-actions">
+                            <a class="edit" th:href="@{/(classId=${item.id()})}">Sinh viên</a>
+                            <a class="edit" th:href="@{/lop-hoc(edit=${item.id()})}">Sửa</a>
+                            <form th:action="@{/lop-hoc/{id}/xoa(id=${item.id()})}" method="post"
+                                  onsubmit="return confirm('Xóa lớp này?')">
+                                <button class="delete" type="submit">Xóa</button>
+                            </form>
+                        </div></td>
+                    </tr>
+                    <tr th:if="${classes.isEmpty()}"><td colspan="5" class="empty">Chưa có lớp học</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-wrap" th:if="${catalogType == 'subjects'}">
+                <table>
+                    <thead><tr><th>Mã môn</th><th>Tên môn học</th><th>Tín chỉ</th><th>Khoa</th><th>Tiên quyết</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${subjects}">
+                        <td><span class="code" th:text="${item.code()}"></span></td>
+                        <td th:text="${item.name()}"></td>
+                        <td th:text="${item.credits()}"></td>
+                        <td th:text="${item.department()}"></td>
+                        <td th:text="${item.prerequisite()}"></td>
+                        <td><div class="row-actions">
+                            <a class="edit" th:href="@{/mon-hoc(edit=${item.id()})}">Sửa</a>
+                            <form th:action="@{/mon-hoc/{id}/xoa(id=${item.id()})}" method="post"
+                                  onsubmit="return confirm('Xóa môn học này?')">
+                                <button class="delete" type="submit">Xóa</button>
+                            </form>
+                        </div></td>
+                    </tr>
+                    <tr th:if="${subjects.isEmpty()}"><td colspan="6" class="empty">Chưa có môn học</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng nhập | Student Hub</title>
+    <link rel="stylesheet" href="../static/css/styles.css" th:href="@{/css/styles.css}">
+</head>
+<body class="auth-page">
+<main class="auth-shell">
+    <section class="auth-visual">
+        <a class="brand auth-brand" th:href="@{/login}">
+            <span class="brand-mark">SV</span>
+            <span>Student Hub</span>
+        </a>
+        <div class="auth-visual-copy">
+            <span class="auth-kicker" th:text="${authMode == 'register'} ? 'Bắt đầu hành trình mới' : 'Không gian học tập xanh'">Không gian học tập xanh</span>
+            <h1 th:if="${authMode == 'login'}">Chào mừng<br>trở lại!</h1>
+            <h1 th:if="${authMode == 'register'}">Mỗi sinh viên<br>một cơ hội.</h1>
+            <p th:text="${authMode == 'register'} ? 'Tạo tài khoản để bắt đầu quản lý thông tin sinh viên.' : 'Đăng nhập để tiếp tục quản lý thông tin sinh viên của bạn.'">Đăng nhập để tiếp tục quản lý thông tin sinh viên của bạn.</p>
+        </div>
+        <div class="auth-plant" aria-hidden="true">
+            <span></span><span></span><span></span>
+        </div>
+        <span class="auth-visual-caption">Quản lý dễ dàng · Học tập hiệu quả</span>
+    </section>
+
+    <section class="auth-card">
+        <div class="auth-card-heading">
+            <span class="auth-icon" aria-hidden="true" th:text="${authMode == 'register'} ? '+' : '↗'">↗</span>
+            <p class="eyebrow">Tài khoản Student Hub</p>
+            <h2 th:text="${authMode == 'register'} ? 'Tạo tài khoản' : 'Đăng nhập'">Đăng nhập</h2>
+            <p class="auth-description" th:text="${authMode == 'register'} ? 'Điền thông tin bên dưới để đăng ký.' : 'Nhập email và mật khẩu để tiếp tục.'">Nhập email và mật khẩu để tiếp tục.</p>
+        </div>
+
+        <nav class="auth-tabs" aria-label="Chọn đăng nhập hoặc đăng ký">
+            <a th:href="@{/login}" th:class="${authMode == 'login'} ? 'auth-tab active' : 'auth-tab'">Đăng nhập</a>
+            <a th:href="@{/register}" th:class="${authMode == 'register'} ? 'auth-tab active' : 'auth-tab'">Đăng ký</a>
+        </nav>
+
+        <p class="auth-alert auth-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+        <p class="auth-alert auth-alert-success" th:if="${successMessage}" th:text="${successMessage}"></p>
+
+        <form class="auth-form" th:if="${authMode == 'login'}" th:action="@{/login}" method="post">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" name="email" placeholder="ban@example.com"
+                   autocomplete="username" required autofocus>
+
+            <label for="login-password">Mật khẩu</label>
+            <div class="password-field">
+                <input id="login-password" type="password" name="password" placeholder="Nhập mật khẩu"
+                       autocomplete="current-password" required>
+                <button type="button" class="password-toggle" data-target="login-password"
+                        aria-label="Hiện mật khẩu" title="Hiện/ẩn mật khẩu">Hiện</button>
+            </div>
+
+            <button class="auth-submit" type="submit">Đăng nhập <span aria-hidden="true">→</span></button>
+        </form>
+
+        <form class="auth-form" th:if="${authMode == 'register'}" th:action="@{/register}" method="post">
+            <label for="fullName">Họ và tên</label>
+            <input id="fullName" type="text" name="fullName" th:value="${fullName}"
+                   placeholder="Nguyễn Văn An" autocomplete="name" maxlength="100" required>
+
+            <label for="register-email">Email</label>
+            <input id="register-email" type="email" name="email" th:value="${email}"
+                   placeholder="ban@example.com" autocomplete="email" maxlength="254" required>
+
+            <label for="register-password">Mật khẩu</label>
+            <div class="password-field">
+                <input id="register-password" type="password" name="password" placeholder="Tối thiểu 8 ký tự"
+                       autocomplete="new-password" minlength="8" required>
+                <button type="button" class="password-toggle" data-target="register-password"
+                        aria-label="Hiện mật khẩu" title="Hiện/ẩn mật khẩu">Hiện</button>
+            </div>
+
+            <label for="confirmPassword">Nhập lại mật khẩu</label>
+            <div class="password-field">
+                <input id="confirmPassword" type="password" name="confirmPassword"
+                       placeholder="Nhập lại mật khẩu" autocomplete="new-password" minlength="8" required>
+                <button type="button" class="password-toggle" data-target="confirmPassword"
+                        aria-label="Hiện mật khẩu" title="Hiện/ẩn mật khẩu">Hiện</button>
+            </div>
+
+            <button class="auth-submit" type="submit">Tạo tài khoản <span aria-hidden="true">→</span></button>
+        </form>
+    </section>
+</main>
+<script>
+    document.querySelectorAll('.password-toggle').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var input = document.getElementById(button.dataset.target);
+            var visible = input.type === 'text';
+            input.type = visible ? 'password' : 'text';
+            button.textContent = visible ? 'Hiện' : 'Ẩn';
+            button.setAttribute('aria-label', visible ? 'Hiện mật khẩu' : 'Ẩn mật khẩu');
+        });
+    });
+</script>
+</body>
+</html>
